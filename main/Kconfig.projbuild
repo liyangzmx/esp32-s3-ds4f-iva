@@ -1,0 +1,96 @@
+menu "Serial AI Agent Configuration"
+
+    config AGENT_WIFI_SSID
+        string "Wi-Fi SSID"
+        default ""
+        help
+            Default Wi-Fi SSID. Leave empty to trigger the SoftAP Captive Portal on first boot.
+
+    config AGENT_WIFI_PASSWORD
+        string "Wi-Fi Password"
+        default ""
+        help
+            Default Wi-Fi password. Leave empty when using the SoftAP Captive Portal.
+
+    config AGENT_WIFI_MAX_RETRY
+        int "Wi-Fi Maximum Retry"
+        default 10
+
+    config AGENT_API_BASE_URL
+        string "OpenAI-Compatible API Base URL"
+        default "https://api.deepseek.com"
+        help
+            Base URL without trailing slash, e.g. https://api.deepseek.com
+
+    config AGENT_API_KEY
+        string "API Key (Bearer Token)"
+        default ""
+        help
+            Leave empty in committed defaults and configure via SoftAP Captive Portal or /dskey at runtime.
+
+    config AGENT_DEFAULT_MODEL
+        string "Default Model Name"
+        default "deepseek-flash"
+
+    config AGENT_MAX_HISTORY_TURNS
+        int "Max Conversation History Turns"
+        default 6
+        range 1 20
+        help
+            Number of user+assistant turn pairs kept in memory.
+
+    choice AGENT_LED_MODE
+        prompt "Status LED Mode"
+        default AGENT_LED_MODE_WS2812 if IDF_TARGET_ESP32S3
+        default AGENT_LED_MODE_NONE
+        help
+            Select the onboard status LED type used to indicate AI token streaming.
+
+        config AGENT_LED_MODE_WS2812
+            bool "WS2812 RGB LED (RMT)"
+            help
+                Drive an addressable WS2812 RGB LED via RMT. On ESP32-S3, defaults to
+                auto-driving both GPIO48 and GPIO38 for DevKitC-1 v1.0/v1.1 compatibility.
+
+        config AGENT_LED_MODE_GPIO
+            bool "Standard GPIO LED"
+            help
+                Drive a standard single-color LED on a GPIO pin (e.g. GPIO2 on ESP32 DevKit).
+
+        config AGENT_LED_MODE_NONE
+            bool "Disabled"
+            help
+                Disable status LED output.
+    endchoice
+
+    config AGENT_LED_GPIO
+        int "Status LED GPIO Number"
+        depends on AGENT_LED_MODE_GPIO || (AGENT_LED_MODE_WS2812 && !IDF_TARGET_ESP32S3)
+        default 2
+        range 0 33 if IDF_TARGET_ESP32
+        range 0 48
+        help
+            GPIO pin connected to the status LED.
+
+    choice AGENT_BOARD_OLED_TYPE
+        prompt "Board OLED Display Type"
+        default AGENT_BOARD_OLED_SSD1306_128X32
+        help
+            Select the SSD1306 I2C OLED display resolution.
+
+        config AGENT_BOARD_OLED_SSD1306_128X32
+            bool "SSD1306 128x32"
+
+        config AGENT_BOARD_OLED_SSD1306_128X64
+            bool "SSD1306 128x64"
+    endchoice
+
+    config AGENT_TTS_VOLUME
+        int "Default Audio / TTS Volume (%)"
+        default 99
+        range 0 100
+        help
+            Default audio output volume (0-100, quadratic loudness curve, default 99).
+            Runtime board_audio_set_volume() accepts float values down to 0.01.
+
+endmenu

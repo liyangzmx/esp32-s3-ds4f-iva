@@ -1,0 +1,12 @@
+# ESP-IDF build artifacts & generated configs
+build/
+managed_components/
+sdkconfig
+sdkconfig.old
+
+# OS / Editor / Index cache files
+.DS_Store
+*.swp
+.cache/
+.vscode/
+.idea/
